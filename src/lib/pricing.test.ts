@@ -55,7 +55,7 @@ describe("pricing matches product.md", () => {
   });
 
   it("has the free trial and the yearly prices", () => {
-    expect(TRIAL_DAYS).toBe(14);
+    expect(TRIAL_DAYS).toBe(7);
     expect(YEARLY_DISCOUNT_PCT).toBe(20);
     expect(PLANS.map((p) => [p.id, p.yearlyPriceUsd])).toEqual([
       ["starter", 930],

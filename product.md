@@ -211,7 +211,7 @@ All prices are in **USD**, billed **monthly or yearly in advance**. Paying yearl
   - the owner never counts as a team member;
   - an extra member costs $20/month ($192/year on yearly billing), charged when they join;
   - a paid seat stays paid until the next bill, so someone can be replaced at no extra cost.
-- **Free trial:** every new business gets 14 days free on any plan. A card is needed to start, but nothing is charged unless the owner clicks **Start plan**. Starting early keeps the free days (the first charge is on the day the trial would have ended). If they don't start, nothing is charged; new activity pauses and data and earnings stay safe until a plan is chosen. One free trial per card.
+- **Free trial:** every new business gets 7 days free on any plan. A card is needed to start, but nothing is charged unless the owner clicks **Start plan**. Starting early keeps the free days (the first charge is on the day the trial would have ended). If they don't start, nothing is charged; new activity pauses and data and earnings stay safe until a plan is chosen. One free trial per card.
 - **Yearly billing** saves 20% on any plan. The sales limit stays monthly. Switching to yearly is charged now, with credit for the unused month; switching back to monthly happens at the end of the year.
 - **Discount codes** can be applied at signup or later from Billing.
 - **Changing plans:**
@@ -297,7 +297,7 @@ You're warned at 80% and 90%. At 100% on Starter or Growth, new deals pause unti
 Yes, any time from Billing. Upgrades are instant; downgrades apply at your next bill. Cancelling keeps everything working until the end of the period you paid for.
 
 **Is there a free trial?**
-Yes. Every plan starts with 14 days free. A card is needed to start, but nothing is charged unless you click Start plan.
+Yes. Every plan starts with 7 days free. A card is needed to start, but nothing is charged unless you click Start plan.
 
 **Does RevSplitPay hold our money?**
 No. Payments go through Stripe or Whop to the business, and each person's share is paid out to their own account. RevSplitPay is not a bank.

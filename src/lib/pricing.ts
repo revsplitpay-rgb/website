@@ -74,8 +74,8 @@ export const BANK_TRANSFER_FEE_MAX_USD = 5;
 export const HOLD_DAYS = 7;
 
 // Every plan starts with a free trial; no code needed (owner, 2026-10-27).
-// It replaced the earlier first-month discount code.
-export const TRIAL_DAYS = 14;
+// It replaced the earlier first-month discount code. Cut from 14 to 7 days (owner, 2026-12-24).
+export const TRIAL_DAYS = 7;
 
 // Yearly billing: 20% off twelve monthly payments, rounded down to the $10.
 export const YEARLY_DISCOUNT_PCT = 20;
