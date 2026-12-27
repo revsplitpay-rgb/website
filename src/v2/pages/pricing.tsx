@@ -6,7 +6,7 @@ import {
   PLANS,
   STARTING_PRICE_USD,
   TRIAL_DAYS,
-  YEARLY_DISCOUNT_PCT,
+  YEARLY_LABEL,
   formatBp,
   formatUsd,
   recommendPlan,
@@ -22,12 +22,14 @@ import PlanCompare, { EveryPlan } from "../components/plan-compare";
 import PageHero from "../components/page-hero";
 import { Reveal } from "../components/motion";
 import { ButtonLink, Container, Grad, Panel, Section, SectionHeading } from "../components/ui";
-import { billingPoints, enterpriseLine, faqsIn, priceLine, trial, type FaqGroup } from "../content/copy";
-import { v2Path } from "../lib/paths";
+import { billingPoints, faqsIn, priceLine, trial, type FaqGroup } from "../content/copy";
 import { formatCents, parseSaleInput } from "../lib/split";
 import { providerPhrase } from "../content/providers";
 
-const EXAMPLE_COMMISSION_CENTS = 500 * 100;
+// Worked fee example (owner, 2026-12-27): a 10% commission on a 5,000 dollar sale.
+const EXAMPLE_SALE_CENTS = 5_000 * 100;
+const EXAMPLE_RATE_PCT = 10;
+const EXAMPLE_COMMISSION_CENTS = (EXAMPLE_SALE_CENTS * EXAMPLE_RATE_PCT) / 100;
 const exampleFeeCents = Math.round((EXAMPLE_COMMISSION_CENTS * COMMISSION_FEE_BP) / 10_000);
 const MAX_MEMBERS = 200;
 
@@ -67,24 +69,28 @@ const FeeStrip = () => (
       <SectionHeading
         id="fees-title"
         eyebrow="Fees"
-        title="Fees, in plain numbers."
-        support="Your plan covers the software. A small fee comes out of each team member's payout, and your own share is never charged."
+        title="One small fee, only when your team gets paid."
+        support="Your plan covers the software. A small fee comes out of each team member's payout, and the share of the sale your business keeps is never charged."
       />
       <div className="mt-12 grid gap-5 lg:grid-cols-3">
         <Panel>
           <p className="v2-stat v2-gradient-text">{COMMISSION_FEE_LABEL}</p>
           <p className="mt-3 text-[0.9375rem] text-muted-foreground">
-            Taken from each commission paid to a team member. The owner is fee-free.
+            Of each commission paid to a team member. Nothing on the share of the sale your business keeps.
           </p>
         </Panel>
         <Panel>
           <p className="v2-stat v2-gradient-text">{formatBp(0)}</p>
           <p className="mt-3 text-[0.9375rem] text-muted-foreground">
-            On your own share, on invoices from team members and on paid awards. Payment processing fees from {providerPhrase()} still apply.
+            On invoices, payment requests and paid awards. Card processing fees from {providerPhrase()} apply as usual, and you can choose to
+            add them to the customer's price when you make a checkout link.
           </p>
         </Panel>
         <Panel raised className="v2-gradient-border">
           <p className="text-sm font-medium uppercase tracking-[0.12em] text-[rgb(var(--v2-deep))]">Worked example</p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            A {formatCents(EXAMPLE_SALE_CENTS)} sale with a {EXAMPLE_RATE_PCT}% commission.
+          </p>
           <dl className="mt-3 space-y-2 text-[0.9375rem]">
             <div className="flex justify-between gap-4">
               <dt className="text-muted-foreground">Closer's commission</dt>
@@ -113,7 +119,7 @@ const PlanPicker = () => {
   const salesResult = parseSaleInput(sales);
   const memberCount = Math.min(MAX_MEMBERS, Math.max(0, Math.floor(Number(members) || 0)));
   const rec = salesResult.ok ? recommendPlan(salesResult.value / 100, memberCount) : null;
-  const plan = rec?.kind === "plan" ? PLANS.find((p) => p.id === rec.planId) : undefined;
+  const plan = rec ? PLANS.find((p) => p.id === rec.planId) : undefined;
 
   return (
     <Section tone="tint" labelledBy="picker-title">
@@ -122,7 +128,7 @@ const PlanPicker = () => {
           id="picker-title"
           eyebrow="Plan finder"
           title="Find your plan."
-          support={`Tell us your monthly sales and team size. Extra team members are ${formatUsd(EXTRA_MEMBER_USD)} a month each, and you never count as one.`}
+          support={`Tell us your monthly sales and team size. Extra team members on Starter and Growth are ${formatUsd(EXTRA_MEMBER_USD)} a month each, and you never count as one.`}
         />
         <Panel raised>
           <div className="grid gap-5 sm:grid-cols-2">
@@ -161,7 +167,7 @@ const PlanPicker = () => {
             </div>
           </div>
           <div className="mt-6 border-t border-border pt-6" aria-live="polite">
-            {rec?.kind === "plan" && plan && (
+            {rec && plan && (
               <>
                 <p className="text-sm text-muted-foreground">Best fit</p>
                 <p className="mt-1 flex flex-wrap items-baseline gap-x-3">
@@ -170,20 +176,13 @@ const PlanPicker = () => {
                   <span className="text-muted-foreground">/month</span>
                 </p>
                 <p className="mt-2 text-[0.9375rem] text-muted-foreground">
-                  {memberCount > plan.includedMembers
-                    ? `${plan.includedMembers} members included, plus ${memberCount - plan.includedMembers} extra.`
-                    : `Up to ${plan.includedMembers} members included.`}
+                  {plan.includedMembers === null
+                    ? "Unlimited sales and team members included."
+                    : memberCount > plan.includedMembers
+                      ? `${plan.includedMembers} members included, plus ${memberCount - plan.includedMembers} extra.`
+                      : `Up to ${plan.includedMembers} members included.`}
                   {rec.savingsUsd !== null && ` Saves ${formatUsd(rec.savingsUsd)} a month over a smaller plan with extra seats.`}
                 </p>
-              </>
-            )}
-            {rec?.kind === "enterprise" && (
-              <>
-                <p className="v2-h3 text-foreground">Enterprise</p>
-                <p className="mt-2 text-[0.9375rem] text-muted-foreground">{enterpriseLine()}</p>
-                <ButtonLink href={v2Path("/contact")} variant="secondary" className="mt-4">
-                  Talk to us
-                </ButtonLink>
               </>
             )}
             {!rec && <p className="text-[0.9375rem] text-muted-foreground">Enter your monthly sales to see a plan.</p>}
@@ -201,8 +200,8 @@ const Compare = () => (
         id="compare-title"
         center
         eyebrow="Compare"
-        title="The differences."
-        support="Every plan has the full product. This is everything that changes as you grow."
+        title="Compare all features."
+        support={`Simple plans. Pay monthly, or yearly with ${YEARLY_LABEL}.`}
       />
       <div className="mt-12">
         <PlanCompare />
@@ -238,7 +237,7 @@ const Billing = () => (
 );
 
 // The FAQ groups the pricing page shows; its FAQ structured data lists exactly these.
-const FAQ_GROUPS: FaqGroup[] = ["billing"];
+const FAQ_GROUPS: FaqGroup[] = ["billing", "calls"];
 
 const Pricing = () => (
   <>
@@ -255,7 +254,7 @@ const Pricing = () => (
           Try any plan <Grad>free for {TRIAL_DAYS} days.</Grad>
         </>
       }
-      support={`${trial.promise} From ${formatUsd(STARTING_PRICE_USD)} a month, or save ${YEARLY_DISCOUNT_PCT}% yearly.`}
+      support={`${trial.promise} From ${formatUsd(STARTING_PRICE_USD)} a month, or yearly with ${YEARLY_LABEL}.`}
     >
       <ButtonLink href={APP_SIGNUP_URL}>
         Start free trial <ArrowRight aria-hidden="true" />

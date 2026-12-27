@@ -1,5 +1,5 @@
 import { BOOKING_URL, CONTACT_EMAIL } from "@/lib/links";
-import { ENTERPRISE_THRESHOLD_LABEL, PLANS } from "@/lib/pricing";
+import { PLANS } from "@/lib/pricing";
 import { ChevronDown, Mail } from "lucide-react";
 import { useId, useState, type FormEvent } from "react";
 import CopyButton from "../components/copy-button";
@@ -7,15 +7,11 @@ import PageMeta from "../components/page-meta";
 import { breadcrumbLd } from "../seo/jsonld";
 import { ButtonLink, Container, Grad, Panel, Section, SectionHeading, buttonClass } from "../components/ui";
 
-// Bands follow the plan limits, so they move with pricing.ts.
-const members = PLANS.map((plan) => plan.includedMembers);
+// Bands follow the plan limits, so they move with pricing.ts. Unlimited plans add no band edge.
+const members = PLANS.flatMap((plan) => (plan.includedMembers === null ? [] : [plan.includedMembers]));
 const TEAM_SIZES = ["Just me", ...members.map((n, i) => `${i === 0 ? 2 : members[i - 1] + 1}–${n}`), `${members[members.length - 1] + 1}+`];
-const limits = PLANS.map((plan) => plan.salesLimitLabel);
-const SALES_BANDS = [
-  `Under ${limits[0]}`,
-  ...limits.slice(1).map((label, i) => `${limits[i]}–${label}`),
-  `Over ${ENTERPRISE_THRESHOLD_LABEL}`,
-];
+const limits = PLANS.flatMap((plan) => (plan.salesLimitUsd === null ? [] : [plan.salesLimitLabel]));
+const SALES_BANDS = [`Under ${limits[0]}`, ...limits.slice(1).map((label, i) => `${limits[i]}–${label}`), `Over ${limits[limits.length - 1]}`];
 
 const fieldClass =
   "mt-2 h-12 w-full rounded-[12px] border border-border bg-white px-4 text-foreground shadow-[0_1px_2px_rgb(11_26_51/0.05)] focus:border-primary";
@@ -52,7 +48,7 @@ const Contact = () => {
     <>
       <PageMeta
         title="Contact | RevSplitPay"
-        description="Questions about RevSplitPay, pricing or Enterprise? Email the team."
+        description="Questions about RevSplitPay, pricing or the VIP plan? Email the team."
         path="/contact"
         jsonLd={[breadcrumbLd([{ name: "Contact", path: "/contact" }])]}
       />
@@ -69,7 +65,7 @@ const Contact = () => {
                   Talk <Grad>to us</Grad>.
                 </>
               }
-              support="Questions about plans, Enterprise or getting your team set up? We reply by email."
+              support="Questions about plans, VIP onboarding or getting your team set up? We reply by email."
             />
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
               <ButtonLink href={`mailto:${CONTACT_EMAIL}`} variant="secondary">

@@ -1,29 +1,38 @@
-// Source: product.md section 8 ("Plans and pricing"), updated from product_updates.md (2026-10-28).
+// Source: product.md section 8 ("Plans and pricing"), updated from the owner's
+// website update (2026-12-27): 2% fee, Growth $297, Scale renamed VIP at $497 with
+// no limits, yearly = 2 months free, no Enterprise tier.
 // A pricing change in the app requires a PR here; src/lib/pricing.test.ts pins these values.
 
-export type PlanId = "starter" | "growth" | "scale";
+export type PlanId = "starter" | "growth" | "vip";
 
 export interface Plan {
   id: PlanId;
   name: string;
   priceUsd: number;
-  /** Price for a year paid up front (owner, 2026-10-27). */
+  /** Price for a year paid up front: ten months' price for twelve. */
   yearlyPriceUsd: number;
-  salesLimitUsd: number;
+  /** Monthly sales limit; null means unlimited. */
+  salesLimitUsd: number | null;
   salesLimitLabel: string;
-  includedMembers: number;
+  /** Team members included; null means unlimited. */
+  includedMembers: number | null;
   supportReplies: string;
   atLimit: string;
   badge?: string;
   summary: string;
 }
 
+// Yearly billing: twelve months for the price of ten (owner, 2026-12-27).
+export const YEARLY_FREE_MONTHS = 2;
+export const YEARLY_LABEL = `${YEARLY_FREE_MONTHS} months free`;
+const yearly = (monthly: number) => monthly * (12 - YEARLY_FREE_MONTHS);
+
 export const PLANS: Plan[] = [
   {
     id: "starter",
     name: "Starter",
     priceUsd: 97,
-    yearlyPriceUsd: 930,
+    yearlyPriceUsd: yearly(97),
     salesLimitUsd: 100_000,
     salesLimitLabel: "$100K",
     includedMembers: 5,
@@ -34,40 +43,40 @@ export const PLANS: Plan[] = [
   {
     id: "growth",
     name: "Growth",
-    priceUsd: 299,
-    yearlyPriceUsd: 2_870,
+    priceUsd: 297,
+    yearlyPriceUsd: yearly(297),
     salesLimitUsd: 500_000,
     salesLimitLabel: "$500K",
     includedMembers: 20,
     supportReplies: "1–2 business days",
     atLimit: "New deals pause until you upgrade",
-    badge: "Most popular",
-    summary: "Adds automatic bonuses, commission boosts and goal tracking.",
+    summary: "Adds Calls, Analytics, automatic bonuses and goal tracking.",
   },
   {
-    id: "scale",
-    name: "Scale",
-    priceUsd: 997,
-    yearlyPriceUsd: 9_570,
-    salesLimitUsd: 2_000_000,
-    salesLimitLabel: "$2M",
-    includedMembers: 50,
-    supportReplies: "Within 4 business hours",
-    atLimit: "Never pauses: we talk Enterprise",
-    summary: "Priority support, a private Slack channel and a setup call.",
+    id: "vip",
+    name: "VIP",
+    priceUsd: 497,
+    yearlyPriceUsd: yearly(497),
+    salesLimitUsd: null,
+    salesLimitLabel: "Unlimited",
+    includedMembers: null,
+    supportReplies: "4 business hours",
+    atLimit: "No limit",
+    badge: "Most popular",
+    summary: "Unlimited sales and team, with one-to-one onboarding and VIP Slack.",
   },
 ];
 
+export const isUnlimited = (value: number | null): value is null => value === null;
+
 export const STARTING_PRICE_USD = PLANS[0].priceUsd;
 export const EXTRA_MEMBER_USD = 20;
-export const EXTRA_MEMBER_YEARLY_USD = 192;
-export const ENTERPRISE_THRESHOLD_USD = 2_000_000;
-export const ENTERPRISE_THRESHOLD_LABEL = "$2M";
+export const EXTRA_MEMBER_YEARLY_USD = 200;
 export const USAGE_WARNING_PCTS = [80, 90] as const;
 
-// Platform fees, in basis points (1 bp = 0.01%). Invoices and paid awards
-// carry no RevSplitPay fee (owner, 2026-10-27).
-export const COMMISSION_FEE_BP = 290; // 2.9% of each commission paid to a team member
+// Platform fees, in basis points (1 bp = 0.01%). Invoices, payment requests and
+// paid awards carry no RevSplitPay fee (owner, 2026-12-27).
+export const COMMISSION_FEE_BP = 200; // 2% of each commission paid to a team member
 export const BANK_TRANSFER_FEE_BP = 80; // Stripe bank transfer: 0.8%
 export const BANK_TRANSFER_FEE_MAX_USD = 5;
 
@@ -76,9 +85,6 @@ export const HOLD_DAYS = 7;
 // Every plan starts with a free trial; no code needed (owner, 2026-10-27).
 // It replaced the earlier first-month discount code. Cut from 14 to 7 days (owner, 2026-12-24).
 export const TRIAL_DAYS = 7;
-
-// Yearly billing: 20% off twelve monthly payments, rounded down to the $10.
-export const YEARLY_DISCOUNT_PCT = 20;
 
 export type BillingPeriod = "monthly" | "yearly";
 
@@ -102,34 +108,72 @@ export const yearlyMonthlyUsd = (plan: Plan) => plan.yearlyPriceUsd / 12;
 /** What paying yearly saves over twelve monthly payments. */
 export const yearlySavingsUsd = (plan: Plan) => plan.priceUsd * 12 - plan.yearlyPriceUsd;
 
+export type FeatureGroupId = "selling" | "payouts" | "rewards" | "team";
+
 export interface FeatureRow {
+  group: FeatureGroupId;
   label: string;
-  plans: Record<PlanId, boolean | string>;
+  plans: Record<PlanId, boolean>;
 }
 
-export const PLAN_FEATURES: FeatureRow[] = [
-  { label: "Selling, checkout links, recurring, instalments and payment plans", plans: { starter: true, growth: true, scale: true } },
-  { label: "Automatic commission splits and payouts", plans: { starter: true, growth: true, scale: true } },
-  { label: "Invoices from team members", plans: { starter: true, growth: true, scale: true } },
-  { label: "Achievements, badges, leaderboard, giving awards", plans: { starter: true, growth: true, scale: true } },
-  { label: "Slack and webhooks, dashboard, CSV export", plans: { starter: true, growth: true, scale: true } },
-  { label: "Award rules (automatic bonuses)", plans: { starter: false, growth: true, scale: true } },
-  { label: "Commission boosts", plans: { starter: false, growth: true, scale: true } },
-  { label: "Goal tracker for reps", plans: { starter: false, growth: true, scale: true } },
-  { label: "Your logo and colours in the dashboard", plans: { starter: false, growth: false, scale: true } },
-  { label: "Private Slack channel with our team", plans: { starter: false, growth: false, scale: true } },
-  { label: "Personal setup call (one-time)", plans: { starter: false, growth: false, scale: true } },
-  { label: "Priority support", plans: { starter: false, growth: false, scale: true } },
-];
-
-/** "5x the sales and 4x the team of Starter": how a plan scales up from the one below. */
-export const planMultipleLine = (plan: Plan, below: Plan) => {
-  const times = (n: number) => `${Number.isInteger(n) ? n : n.toFixed(1)}x`;
-  return `${times(plan.salesLimitUsd / below.salesLimitUsd)} the sales and ${times(plan.includedMembers / below.includedMembers)} the team of ${below.name}`;
+export const FEATURE_GROUP_TITLES: Record<FeatureGroupId, string> = {
+  selling: "Selling",
+  payouts: "Commissions and payouts",
+  rewards: "Rewards and motivation",
+  team: "Team and support",
 };
 
-// What each plan card lists (product_updates.md, section 1). Growth and Scale
-// open with planMultipleLine, which is worked out from the limits above.
+const all = { starter: true, growth: true, vip: true };
+const growthUp = { starter: false, growth: true, vip: true };
+const vipOnly = { starter: false, growth: false, vip: true };
+
+// The full comparison table (owner, 2026-12-27), in the order it is shown.
+export const PLAN_FEATURES: FeatureRow[] = [
+  { group: "selling", label: "Products and checkout links", plans: all },
+  { group: "selling", label: "Payment plans and instalments", plans: all },
+  { group: "selling", label: "Customer subscriptions", plans: all },
+  { group: "selling", label: "Deals pipeline and sales tracking", plans: all },
+  { group: "selling", label: "Calls synced from your CRM (Calendly, iClosed and more)", plans: growthUp },
+  { group: "selling", label: "Analytics for the team and each rep", plans: growthUp },
+  { group: "selling", label: "Refunds and failed-payment recovery", plans: all },
+  { group: "selling", label: "Stripe or Whop", plans: all },
+  { group: "payouts", label: "Automatic commission splits", plans: all },
+  { group: "payouts", label: "Automatic payouts to your team", plans: all },
+  { group: "payouts", label: "Reps can send you invoices", plans: all },
+  { group: "rewards", label: "Leaderboard and badges", plans: all },
+  { group: "rewards", label: "Reward reps with cash or a badge", plans: all },
+  { group: "rewards", label: "Automatic bonuses when goals are hit", plans: growthUp },
+  { group: "rewards", label: "Higher commission when goals are hit", plans: growthUp },
+  { group: "rewards", label: "Goal tracker for reps", plans: growthUp },
+  { group: "team", label: "Team roles and invites", plans: all },
+  { group: "team", label: "Slack and custom webhooks", plans: all },
+  { group: "team", label: "Dashboard and CSV export", plans: all },
+  { group: "team", label: "Guided setup and support inbox", plans: all },
+  { group: "team", label: "Your logo and colours in the dashboard", plans: vipOnly },
+  { group: "team", label: "Private Slack channel with our team", plans: vipOnly },
+  { group: "team", label: "One-to-one onboarding", plans: vipOnly },
+  { group: "team", label: "Sales data and analytics review", plans: vipOnly },
+  { group: "team", label: "Priority support (replies within 4 business hours)", plans: vipOnly },
+];
+
+/** Plan names that include a feature, joined for copy: "Growth and VIP". */
+export const plansWith = (label: string) => {
+  const names = PLANS.filter((plan) => PLAN_FEATURES.find((row) => row.label === label)?.plans[plan.id]).map((plan) => plan.name);
+  return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names.join("");
+};
+
+/**
+ * "5x the sales and 4x the team of Starter": how a plan scales up from the one
+ * below. Null when either plan has no limit, since there is no multiple to show.
+ */
+export const planMultipleLine = (plan: Plan, below: Plan) => {
+  if ([plan.salesLimitUsd, below.salesLimitUsd, plan.includedMembers, below.includedMembers].some(isUnlimited)) return null;
+  const times = (n: number) => `${Number.isInteger(n) ? n : n.toFixed(1)}x`;
+  return `${times(plan.salesLimitUsd! / below.salesLimitUsd!)} the sales and ${times(plan.includedMembers! / below.includedMembers!)} the team of ${below.name}`;
+};
+
+// What each plan card lists (owner, 2026-12-27). Growth opens with
+// planMultipleLine, which is worked out from the limits above.
 export const PLAN_HIGHLIGHTS: Record<PlanId, { intro: string; items: string[] }> = {
   starter: {
     intro: "Everything to sell and pay your team",
@@ -137,15 +181,22 @@ export const PLAN_HIGHLIGHTS: Record<PlanId, { intro: string; items: string[] }>
   },
   growth: {
     intro: "Everything in Starter, plus",
-    items: ["Automatic bonuses when goals are hit", "Higher commission when goals are hit", "Goal tracker for reps"],
+    items: [
+      "Calls synced from your CRM (Calendly, iClosed and more)",
+      "Analytics for the team and each rep",
+      "Automatic bonuses when goals are hit",
+      "Higher commission when goals are hit",
+      "Goal tracker for reps",
+    ],
   },
-  scale: {
+  vip: {
     intro: "Everything in Growth, plus",
     items: [
-      "Your logo and colours in the dashboard",
-      "Private Slack channel with our team",
-      "Personal setup call (one-time)",
-      "Priority support (replies within 4 business hours)",
+      "Custom branding",
+      "VIP Slack",
+      "One-to-one onboarding",
+      "Sales data and analytics review",
+      "Priority support within 4 business hours",
     ],
   },
 };
@@ -167,20 +218,22 @@ export const EVERY_PLAN_INCLUDES = [
 ];
 
 export const planMonthlyTotalUsd = (plan: Plan, members: number) =>
-  plan.priceUsd + Math.max(0, members - plan.includedMembers) * EXTRA_MEMBER_USD;
+  plan.priceUsd + (isUnlimited(plan.includedMembers) ? 0 : Math.max(0, members - plan.includedMembers) * EXTRA_MEMBER_USD);
 
-export type PlanRecommendation =
-  | { kind: "plan"; planId: PlanId; monthlyTotalUsd: number; savingsUsd: number | null }
-  | { kind: "enterprise" };
+export interface PlanRecommendation {
+  planId: PlanId;
+  monthlyTotalUsd: number;
+  savingsUsd: number | null;
+}
 
 /**
  * Cheapest plan whose monthly sales limit fits, counting extra team members
  * (the owner never counts as one). Ties go to the smaller plan. `savingsUsd`
- * compares against the smallest plan that fits, and is null when there is none.
+ * compares against the smallest plan that fits. VIP has no limit, so some
+ * plan always fits.
  */
 export function recommendPlan(salesUsd: number, members: number): PlanRecommendation {
-  const fitting = PLANS.filter((plan) => plan.salesLimitUsd >= salesUsd);
-  if (fitting.length === 0) return { kind: "enterprise" };
+  const fitting = PLANS.filter((plan) => isUnlimited(plan.salesLimitUsd) || plan.salesLimitUsd >= salesUsd);
   const seats = Math.max(0, Math.floor(members));
   let best = fitting[0];
   for (const plan of fitting) {
@@ -188,5 +241,5 @@ export function recommendPlan(salesUsd: number, members: number): PlanRecommenda
   }
   const bestTotal = planMonthlyTotalUsd(best, seats);
   const savings = planMonthlyTotalUsd(fitting[0], seats) - bestTotal;
-  return { kind: "plan", planId: best.id, monthlyTotalUsd: bestTotal, savingsUsd: savings > 0 ? savings : null };
+  return { planId: best.id, monthlyTotalUsd: bestTotal, savingsUsd: savings > 0 ? savings : null };
 }

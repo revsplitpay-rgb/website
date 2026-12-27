@@ -4,7 +4,7 @@ import {
   EXTRA_MEMBER_YEARLY_USD,
   PLANS,
   PLAN_HIGHLIGHTS,
-  YEARLY_DISCOUNT_PCT,
+  YEARLY_LABEL,
   formatUsd,
   formatUsdCents,
   planMultipleLine,
@@ -15,10 +15,9 @@ import {
 } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 import { motion, useInView, useReducedMotion } from "framer-motion";
-import { ArrowRight, Building, Check, Sparkles } from "lucide-react";
+import { ArrowRight, Check, Sparkles } from "lucide-react";
 import { useRef, useState } from "react";
-import { enterpriseLine } from "../content/copy";
-import { v2Path } from "../lib/paths";
+import { extraMembersLine } from "../content/copy";
 import { EASE, Reveal } from "./motion";
 import { ButtonLink, Segmented } from "./ui";
 
@@ -26,7 +25,8 @@ import { ButtonLink, Segmented } from "./ui";
 const highlights = (plan: Plan, index: number) => {
   const below = PLANS[index - 1];
   const items = PLAN_HIGHLIGHTS[plan.id].items;
-  return below ? [planMultipleLine(plan, below), ...items] : items;
+  const multiple = below ? planMultipleLine(plan, below) : null;
+  return multiple ? [multiple, ...items] : items;
 };
 
 const PERIODS: { id: BillingPeriod; label: string }[] = [
@@ -39,7 +39,7 @@ const PeriodToggle = ({ period, onChange }: { period: BillingPeriod; onChange: (
   <div className="flex flex-wrap items-center justify-center gap-3">
     <Segmented items={PERIODS} value={period} onChange={onChange} label="Billing period" />
     <span className="rounded-full bg-[rgb(16_185_129/0.12)] px-3 py-1 text-sm font-semibold text-[rgb(4_120_87)]">
-      Save {YEARLY_DISCOUNT_PCT}% yearly
+      {YEARLY_LABEL} yearly
     </span>
   </div>
 );
@@ -75,7 +75,7 @@ const PriceBlock = ({ plan, period, featured }: { plan: Plan; period: BillingPer
         {yearly ? (
           <>
             {formatUsd(plan.yearlyPriceUsd)} billed yearly ·{" "}
-            <span className={cn("font-semibold", featured ? "text-white" : "text-[rgb(4_120_87)]")}>save {formatUsd(yearlySavingsUsd(plan))}</span>
+            <span className={cn("font-semibold", featured ? "text-white" : "text-[rgb(4_120_87)]")}>{YEARLY_LABEL}, save {formatUsd(yearlySavingsUsd(plan))}</span>
           </>
         ) : (
           "Billed monthly"
@@ -85,7 +85,7 @@ const PriceBlock = ({ plan, period, featured }: { plan: Plan; period: BillingPer
   );
 };
 
-/** The three plans with a monthly / yearly switch, then the Enterprise row. */
+/** The three plans with a monthly / yearly switch, then the extra-members line. */
 const PlanCards = () => {
   const gridRef = useRef<HTMLDivElement>(null);
   const inView = useInView(gridRef, { once: true, amount: 0.4 });
@@ -99,7 +99,7 @@ const PlanCards = () => {
         {PLANS.map((plan, index) => {
           const featured = Boolean(plan.badge);
           return (
-            <Reveal key={plan.id} delay={index * 100} className={cn("h-full", plan.id === "scale" && "md:col-span-2 lg:col-span-1")}>
+            <Reveal key={plan.id} delay={index * 100} className={cn("h-full", plan.id === "vip" && "md:col-span-2 lg:col-span-1")}>
               <article
                 className={cn(
                   "flex h-full flex-col rounded-[24px] p-7 lg:p-8",
@@ -126,13 +126,25 @@ const PlanCards = () => {
                 </ButtonLink>
                 <ul className={cn("mt-6 space-y-2.5 border-t pt-6 text-[0.9375rem]", featured ? "border-white/20 text-white" : "border-border text-foreground")}>
                   <li>
-                    Up to <span className="font-semibold">{plan.salesLimitLabel}</span> in sales a month
+                    {plan.salesLimitUsd === null ? (
+                      <span className="font-semibold">Unlimited sales</span>
+                    ) : (
+                      <>
+                        <span className="font-semibold">{plan.salesLimitLabel}</span> in sales a month
+                      </>
+                    )}
                   </li>
                   <li>
-                    <span className="font-semibold">{plan.includedMembers}</span> team members, then{" "}
-                    {period === "yearly" ? `${formatUsd(EXTRA_MEMBER_YEARLY_USD)}/year` : `${formatUsd(EXTRA_MEMBER_USD)}/month`} each
+                    {plan.includedMembers === null ? (
+                      <span className="font-semibold">Unlimited team members</span>
+                    ) : (
+                      <>
+                        <span className="font-semibold">{plan.includedMembers}</span> team members included, then{" "}
+                        {period === "yearly" ? `${formatUsd(EXTRA_MEMBER_YEARLY_USD)}/year` : `${formatUsd(EXTRA_MEMBER_USD)}/month`} each
+                      </>
+                    )}
                   </li>
-                  <li className={featured ? "text-white/85" : "text-muted-foreground"}>Support replies {plan.supportReplies.toLowerCase()}</li>
+                  <li className={featured ? "text-white/85" : "text-muted-foreground"}>Support replies within {plan.supportReplies}</li>
                 </ul>
                 <p className={cn("mt-6 text-sm font-semibold", featured ? "text-white" : "text-foreground")}>{PLAN_HIGHLIGHTS[plan.id].intro}:</p>
                 <ul className={cn("mt-3 space-y-3 text-[0.9375rem]", featured ? "text-white" : "text-foreground")}>
@@ -151,20 +163,7 @@ const PlanCards = () => {
         })}
       </div>
       <Reveal delay={150}>
-        <div className="v2-card mt-8 flex flex-col gap-5 overflow-hidden p-6 sm:flex-row sm:items-center sm:justify-between lg:p-7">
-          <div className="flex items-center gap-4">
-            <span className="v2-icon-tile h-11 w-11 shrink-0">
-              <Building className="h-5 w-5" />
-            </span>
-            <div>
-              <h3 className="text-lg font-semibold tracking-tight text-foreground">Enterprise</h3>
-              <p className="mt-0.5 text-[0.9375rem] text-muted-foreground">{enterpriseLine()}</p>
-            </div>
-          </div>
-          <ButtonLink href={v2Path("/contact")} variant="secondary">
-            Talk to us <ArrowRight aria-hidden="true" />
-          </ButtonLink>
-        </div>
+        <p className="mx-auto mt-8 max-w-[64ch] text-center text-[0.9375rem] text-muted-foreground">{extraMembersLine()}</p>
       </Reveal>
     </div>
   );

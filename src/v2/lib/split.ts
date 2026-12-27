@@ -3,7 +3,7 @@ import { COMMISSION_FEE_BP } from "@/lib/pricing";
 // Commission split math for the public calculator.
 // Everything runs in integer cents and basis points so there is no float drift:
 //   commission = round-half-up(saleCents * bp / 10000)
-//   fee        = round-half-up(commission * 2.9%)   (deducted from that team member)
+//   fee        = round-half-up(commission * COMMISSION_FEE_BP), 2% today   (deducted from that team member)
 //   owner      = saleCents - sum(commissions)        (owner absorbs leftover cents, pays no fee)
 // Invariant: owner + sum(commissions) === saleCents.
 

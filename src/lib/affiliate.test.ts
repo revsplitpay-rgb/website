@@ -25,15 +25,15 @@ describe("commission maths", () => {
   it("is 30% of each plan's monthly price, in cents", () => {
     expect(PLANS.map((p) => [p.id, commissionCents(p)])).toEqual([
       ["starter", 2_910],
-      ["growth", 8_970],
-      ["scale", 29_910],
+      ["growth", 8_910],
+      ["vip", 14_910],
     ]);
   });
 
   it.each([
-    ["growth", 5, 44_850],
-    ["growth", 1, 8_970],
-    ["scale", 25, 747_750],
+    ["growth", 5, 44_550],
+    ["growth", 1, 8_910],
+    ["vip", 25, 372_750],
     ["starter", 3, 8_730],
   ])("%s x %i teams = %i cents a month", (id, teams, cents) => {
     expect(monthlyCommissionCents(plan(id), teams)).toBe(cents);

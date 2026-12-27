@@ -45,3 +45,19 @@ export const affiliateDashboardExample = { clicks: 248, signUps: 9, payingTeams:
 
 // The referral link in the /affiliates hero visual.
 export const referralLinkExample = "revsplitpay.com/?fpr=yourname";
+
+// Calls panel on /features. Role labels and lead initials, never real people.
+export const callsExample = [
+  { lead: "Lead A.", when: "Today, 2:00 PM", closer: "Closer", outcome: "Sale" as const },
+  { lead: "Lead B.", when: "Today, 11:30 AM", closer: "Closer", outcome: "Follow-up" as const },
+  { lead: "Lead C.", when: "Yesterday, 4:15 PM", closer: "Closer", outcome: "No-show" as const },
+  { lead: "Lead D.", when: "Yesterday, 1:00 PM", closer: "Closer", outcome: "Needs outcome" as const },
+];
+
+// Analytics panel on /features.
+export const analyticsExample = [
+  { label: "Show-up rate", value: "78%" },
+  { label: "Close rate", value: "31%" },
+  { label: "Cash collected", value: "$84,500" },
+  { label: "Cash collected %", value: "72%" },
+];

@@ -7,6 +7,7 @@ import { Container, Section, SectionHeading } from "./ui";
 const groupTitles: Record<FaqGroup, string> = {
   payouts: "Payouts and commissions",
   billing: "Plans and billing",
+  calls: "Calls",
   providers: "Payment providers",
   affiliates: "Affiliate program",
 };

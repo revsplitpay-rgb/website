@@ -21,6 +21,8 @@ import {
   LifeBuoy,
   Eye,
   Palette,
+  PhoneCall,
+  LineChart,
   type LucideIcon,
 } from "lucide-react";
 import { useEffect, useState, type CSSProperties, type ComponentType } from "react";
@@ -34,6 +36,7 @@ import PageMeta from "../components/page-meta";
 import { breadcrumbLd } from "../seo/jsonld";
 import { ButtonLink, Container, ExampleLabel, Grad, Section, SectionHeading } from "../components/ui";
 import { featureGroups, roles } from "../content/copy";
+import { analyticsExample, callsExample } from "../content/examples";
 import { providerPhrase } from "../content/providers";
 
 // Soft brand-family tints, rotated across the feature groups.
@@ -102,6 +105,52 @@ const ReportingVisual = () => (
   </div>
 );
 
+const OUTCOME_TONES: Record<(typeof callsExample)[number]["outcome"], string> = {
+  Sale: "bg-[rgb(16_160_110/0.12)] text-[rgb(4_120_87)]",
+  "Follow-up": "bg-[rgb(0_114_228/0.1)] text-primary",
+  "No-show": "bg-[rgb(var(--destructive)/0.1)] text-destructive",
+  "Needs outcome": "bg-[rgb(245_165_36/0.14)] text-[rgb(146_92_0)]",
+};
+
+const CallsVisual = () => (
+  <div className="rounded-xl bg-white ring-1 ring-border" aria-hidden="true">
+    <div className="flex items-center justify-between border-b border-border px-4 py-2.5">
+      <p className="text-sm font-medium text-foreground">Calls</p>
+      <ExampleLabel />
+    </div>
+    <ul className="divide-y divide-border text-sm">
+      {callsExample.map((call) => (
+        <li key={call.lead} className="flex items-center justify-between gap-3 px-4 py-2.5">
+          <span className="min-w-0">
+            <span className="block font-medium text-foreground">{call.lead}</span>
+            <span className="block text-xs text-muted-foreground">
+              {call.when} · {call.closer}
+            </span>
+          </span>
+          <span className={cn("shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium", OUTCOME_TONES[call.outcome])}>{call.outcome}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+);
+
+const AnalyticsVisual = () => (
+  <div className="rounded-xl bg-white ring-1 ring-border" aria-hidden="true">
+    <div className="flex items-center justify-between border-b border-border px-4 py-2.5">
+      <p className="text-sm font-medium text-foreground">Team this month</p>
+      <ExampleLabel />
+    </div>
+    <dl className="grid grid-cols-2 gap-px bg-border">
+      {analyticsExample.map((stat) => (
+        <div key={stat.label} className="bg-white px-4 py-3">
+          <dt className="text-xs text-muted-foreground">{stat.label}</dt>
+          <dd className="v2-num mt-1 text-xl font-semibold tracking-tight text-foreground">{stat.value}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+);
+
 const IntegrationsVisual = () => (
   <ul className="grid grid-cols-2 gap-2" aria-hidden="true">
     {[...paymentProviderLogos(), INTEGRATION_LOGOS.slack!, ...WEBHOOK_TOOL_LOGOS].map((mark) => (
@@ -149,7 +198,7 @@ const BRAND_PRESETS = [
   { name: "Slate", rgb: "51 65 85" },
 ];
 
-/** A Scale workspace's sidebar in the visitor's chosen colour. */
+/** A VIP workspace's sidebar in the visitor's chosen colour. */
 const BrandingVisual = () => {
   const [brand, setBrand] = useState(BRAND_PRESETS[0]);
   return (
@@ -222,6 +271,8 @@ const BrandingVisual = () => {
 
 const GROUP_VISUALS: Record<string, ComponentType> = {
   selling: PayTypesVisual,
+  calls: CallsVisual,
+  analytics: AnalyticsVisual,
   commissions: SplitVisual,
   payouts: PayoutExample,
   invoices: InvoiceVisual,
@@ -246,6 +297,8 @@ const ROLE_ICONS: Record<string, LucideIcon> = {
 
 const GROUP_ICONS: Record<string, LucideIcon> = {
   selling: CreditCard,
+  calls: PhoneCall,
+  analytics: LineChart,
   commissions: SplitSquareHorizontal,
   payouts: Send,
   invoices: FileText,
@@ -284,7 +337,7 @@ const Feature = () => {
     <>
       <PageMeta
         title="Features | RevSplitPay"
-        description="Checkout links, automatic commission splits, payouts, invoices, rewards and reporting for sales teams."
+        description="Checkout links, calls synced from your CRM, team analytics, automatic commission splits, payouts, invoices and rewards for sales teams."
         path="/features"
         jsonLd={[breadcrumbLd([{ name: "Features", path: "/features" }])]}
       />
@@ -355,10 +408,13 @@ const Feature = () => {
                             {group.title}
                             {group.badge && (
                               <span className="rounded-full bg-[rgb(0_114_228/0.1)] px-2.5 py-1 text-xs font-semibold tracking-normal text-[rgb(var(--v2-deep))]">
-                                {group.badge} plan
+                                {group.badge}
                               </span>
                             )}
                           </h2>
+                          {"headline" in group && group.headline && (
+                            <p className="mt-2 text-lg font-medium text-foreground">{group.headline}</p>
+                          )}
                           <p className="mt-2 max-w-[60ch] text-muted-foreground">{group.summary}</p>
                         </div>
                       </div>
@@ -379,6 +435,20 @@ const Feature = () => {
                           </div>
                         )}
                       </div>
+                      {"steps" in group && group.steps && (
+                        <div className="mt-8 md:pl-[68px]">
+                          <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-[rgb(var(--v2-deep))]">How it works</h3>
+                          <ol className="mt-4 grid gap-4 sm:grid-cols-2">
+                            {group.steps.map((step, stepIndex) => (
+                              <li key={step.title} className="rounded-2xl bg-white p-5 ring-1 ring-border">
+                                <span className="v2-num text-xs font-semibold text-primary">{String(stepIndex + 1).padStart(2, "0")}</span>
+                                <p className="mt-1 font-semibold text-foreground">{step.title}</p>
+                                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{step.text}</p>
+                              </li>
+                            ))}
+                          </ol>
+                        </div>
+                      )}
                     </div>
                   </Reveal>
                 </section>

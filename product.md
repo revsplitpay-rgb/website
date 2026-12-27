@@ -108,9 +108,9 @@ Typical customer: a sales agency or info-product business with between 2 and 100
 ### 5.5 Rewards and motivation
 
 - **Give awards:** reward a rep with a badge or a cash award. Cash awards come with a payment link, and the money goes straight to the rep.
-- **Award rules (automatic bonuses)** *(Growth and Scale)*: set goals like "hit $50K in sales this month and get a $500 bonus". RevSplitPay tracks progress and tells you when someone earns it.
-- **Commission boosts** *(Growth and Scale)*: reward a rep who hits a goal with a higher commission % on their next deals, for example +2%.
-- **Goal tracker for reps** *(Growth and Scale)*: reps see their progress toward every active goal.
+- **Award rules (automatic bonuses)** *(Growth and VIP)*: set goals like "hit $50K in sales this month and get a $500 bonus". RevSplitPay tracks progress and tells you when someone earns it.
+- **Commission boosts** *(Growth and VIP)*: reward a rep who hits a goal with a higher commission % on their next deals, for example +2%.
+- **Goal tracker for reps** *(Growth and VIP)*: reps see their progress toward every active goal.
 - **Achievements and badges:** earned automatically as reps hit milestones. Examples include *First Deal*, *Century*, *Half Million Club* and *Recurring King*.
 - **Performance tiers:** Bronze, Silver, Gold, Platinum, Diamond, Elite and Legendary, based on results.
 - **Leaderboard:** the team ranked by results.
@@ -134,8 +134,24 @@ Typical customer: a sales agency or info-product business with between 2 and 100
 - **Slack:** post sales and payment events to your Slack channels.
 - **Custom webhooks:** send events (deal closed, invoice paid and more) to your own tools.
 - **Stripe and Whop:** choose either as your payment provider.
+- **Booking tools** *(Growth and VIP)*: Calendly, iClosed, Zapier, Make or any tool that can send a webhook sends bookings to Calls.
 
-### 5.9 Custom branding *(Scale)*
+### 5.8a Calls *(Growth and VIP)* (owner, 2026-12-27)
+
+Every sales call in one place, synced from your CRM. Calls booked in Calendly, iClosed or any booking tool show up by themselves; closers mark what happened, send a checkout link straight from the call, and the owner sees which calls turn into money.
+
+1. **Connect your booking tool once:** point Calendly, iClosed, Zapier, Make or any webhook tool at your RevSplitPay link. New bookings, reschedules and cancellations appear on the Calls page automatically.
+2. **Every call lands with the right people:** each call shows its lead, closer and setter.
+3. **Mark the outcome in two clicks:** "Did they buy?" Sale (send a checkout link from the call); no sale but they showed up (Follow-up, Lost, Unqualified); the call didn't happen (No-show, Cancelled). Optionally book the next call.
+4. **Nothing slips through:** calls without an outcome sit in a **Needs outcome** list.
+
+Also: Upcoming, Past and Needs outcome views; filter by closer, setter and outcome; full history per lead; reschedule; checkout link from a closed call credited to its closer; see when a closed call is still waiting for payment.
+
+### 5.8b Analytics *(Growth and VIP)* (owner, 2026-12-27)
+
+One page with the whole team's numbers and every rep's, for any month or date range: show-up rate, close rate, revenue (projected from closed calls at your average deal value), cash collected and cash collected %, average deal size, average cash collected per call, still owed, and outcomes (Closed, Follow-up, Lost, Unqualified, No-show, Cancelled; click any number to open those calls). Whole team, closers and setters, each rep on their own. Built from real calls and payments.
+
+### 5.9 Custom branding *(VIP)*
 
 - **Your logo** at the top of the sidebar, in place of ours, and your name and logo in the browser tab.
 - **Your brand colour** across buttons, links, highlights, charts and the active menu item, in light and dark mode (hard-to-read colours are adjusted slightly so text stays readable).
@@ -179,40 +195,41 @@ Typical customer: a sales agency or info-product business with between 2 and 100
 
 ## 8. Plans and pricing
 
-All prices are in **USD**, billed **monthly or yearly in advance**. Paying yearly saves 20% (rounded down to the $10).
+All prices are in **USD**, billed **monthly or yearly in advance**. Yearly billing gives **2 months free** (10 months' price for 12). Updated by the owner on 2026-12-27; there is no Enterprise tier.
 
-| | **Starter** | **Growth** (most popular) | **Scale** |
+| | **Starter** | **Growth** | **VIP** (most popular) |
 |---|---|---|---|
-| **Price** | **$97/month** | **$299/month** | **$997/month** |
-| **Yearly price** | **$930/year** ($77.50/month) | **$2,870/year** ($239.17/month) | **$9,570/year** ($797.50/month) |
-| **Sales per month** | up to $100K | up to $500K | up to $2M |
-| **Team members included** | 5 | 20 | 50 |
-| **Extra team members** | $20/month or $192/year each | $20/month or $192/year each | $20/month or $192/year each |
-| Selling, checkout links, recurring, instalments, payment plans | ✓ | ✓ | ✓ |
-| Automatic commission splits and payouts | ✓ | ✓ | ✓ |
-| Invoices from team members | ✓ | ✓ | ✓ |
-| Achievements, badges, leaderboard, giving awards | ✓ | ✓ | ✓ |
-| Slack and webhooks, dashboard, CSV export | ✓ | ✓ | ✓ |
-| **Award rules (automatic bonuses)** | — | ✓ | ✓ |
-| **Commission boosts** | — | ✓ | ✓ |
+| **Price** | **$97/month** | **$297/month** | **$497/month** |
+| **Yearly price** | **$970/year** (about $81/month) | **$2,970/year** (about $248/month) | **$4,970/year** (about $414/month) |
+| **Sales per month** | up to $100K | up to $500K | unlimited |
+| **Team members included** | 5 | 20 | unlimited |
+| **Extra team members** | $20/month or $200/year each | $20/month or $200/year each | free |
+| **Support replies within** | 1–2 business days | 1–2 business days | 4 business hours |
+| Products and checkout links; payment plans and instalments; customer subscriptions; deals pipeline | ✓ | ✓ | ✓ |
+| **Calls synced from your CRM** (Calendly, iClosed and more) | — | ✓ | ✓ |
+| **Analytics for the team and each rep** | — | ✓ | ✓ |
+| Refunds and failed-payment recovery; Stripe or Whop | ✓ | ✓ | ✓ |
+| Automatic commission splits and payouts; invoices from reps | ✓ | ✓ | ✓ |
+| Leaderboard and badges; reward reps with cash or a badge | ✓ | ✓ | ✓ |
+| **Automatic bonuses when goals are hit** | — | ✓ | ✓ |
+| **Higher commission when goals are hit** | — | ✓ | ✓ |
 | **Goal tracker for reps** | — | ✓ | ✓ |
+| Team roles and invites; Slack and webhooks; dashboard and CSV export; guided setup and support inbox | ✓ | ✓ | ✓ |
 | **Your logo and colours in the dashboard** | — | — | ✓ |
-| **Private Slack channel with our team** | — | — | ✓ |
-| **Personal setup call (one-time)** | — | — | ✓ |
+| **Private Slack channel with our team (VIP Slack)** | — | — | ✓ |
+| **One-to-one onboarding** | — | — | ✓ |
+| **Sales data and analytics review** | — | — | ✓ |
 | **Priority support** | — | — | ✓ (replies within 4 business hours) |
-| Support replies | 1–2 business days | 1–2 business days | within 4 business hours |
-| Hitting the monthly sales limit | new deals pause until you upgrade | new deals pause until you upgrade | never pauses: we talk Enterprise |
-
-**Enterprise:** for teams selling over $2M a month. Pricing is agreed directly; contact revsplitpay@gmail.com.
+| Hitting the monthly sales limit | new deals and checkout links pause until you upgrade | new deals and checkout links pause until you upgrade | no limit |
 
 ### How billing works
 
 - **Team members:**
   - the owner never counts as a team member;
-  - an extra member costs $20/month ($192/year on yearly billing), charged when they join;
+  - on Starter and Growth, an extra member costs $20/month ($200/year on yearly billing), charged when they join; VIP has unlimited members;
   - a paid seat stays paid until the next bill, so someone can be replaced at no extra cost.
 - **Free trial:** every new business gets 7 days free on any plan. A card is needed to start, but nothing is charged unless the owner clicks **Start plan**. Starting early keeps the free days (the first charge is on the day the trial would have ended). If they don't start, nothing is charged; new activity pauses and data and earnings stay safe until a plan is chosen. One free trial per card.
-- **Yearly billing** saves 20% on any plan. The sales limit stays monthly. Switching to yearly is charged now, with credit for the unused month; switching back to monthly happens at the end of the year.
+- **Yearly billing** gives 2 months free on any plan. The sales limit stays monthly. Switching to yearly is charged now, with credit for the unused month; switching back to monthly happens at the end of the year.
 - **Discount codes** can be applied at signup or later from Billing.
 - **Changing plans:**
   - **upgrades** happen instantly; you pay only the difference for the rest of the month or year;
@@ -228,9 +245,9 @@ All prices are in **USD**, billed **monthly or yearly in advance**. Paying yearl
 
 ### Platform fees
 
-- **Commissions:** 2.9% of each commission paid to a team member.
-- **Invoices and paid awards:** no RevSplitPay fee (since October 27, 2026).
-- The payment provider's own processing fees (Stripe or Whop) apply as usual.
+- **Commissions:** 2% of each commission paid to a team member (cut from 2.9% on 2026-12-27). Example: on a $5,000 sale with a 10% commission ($500), the fee is $10 and the rep gets $490.
+- **Invoices, payment requests and paid awards:** no RevSplitPay fee.
+- The payment provider's own card processing fees (Stripe or Whop) apply as usual. The business can choose to add them to the customer's price when making a checkout link.
 - The owner's own share of a sale carries no RevSplitPay fee.
 
 ---
@@ -288,10 +305,10 @@ The deal is flagged and the payment is retried automatically. For payment plans,
 Yes: recurring subscriptions (weekly to annual), equal instalments, and fully custom payment plans with your own amounts and dates.
 
 **Do I pay per team member?**
-Each plan includes a number of team members (5, 20 or 50). Extra members are $20/month each ($192/year on yearly billing). You never count as one.
+Starter includes 5 and Growth 20; extra members are $20/month each ($200/year on yearly billing). VIP includes unlimited members. You never count as one.
 
 **What happens if we sell more than our plan's limit?**
-You're warned at 80% and 90%. At 100% on Starter or Growth, new deals pause until you upgrade. Nothing already earned or in motion stops. Scale never pauses.
+You're warned at 80% and 90%. At 100% on Starter or Growth, new deals and checkout links pause until you upgrade. Your team keeps everything they've earned. VIP has no limit.
 
 **Can I change or cancel my plan?**
 Yes, any time from Billing. Upgrades are instant; downgrades apply at your next bill. Cancelling keeps everything working until the end of the period you paid for.

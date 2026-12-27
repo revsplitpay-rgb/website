@@ -1,5 +1,16 @@
 import { APP_SIGNUP_URL } from "@/lib/links";
-import { EVERY_PLAN_INCLUDES, EXTRA_MEMBER_USD, EXTRA_MEMBER_YEARLY_USD, PLANS, PLAN_FEATURES, formatUsd, type Plan, type PlanId } from "@/lib/pricing";
+import {
+  EVERY_PLAN_INCLUDES,
+  EXTRA_MEMBER_USD,
+  EXTRA_MEMBER_YEARLY_USD,
+  FEATURE_GROUP_TITLES,
+  PLANS,
+  PLAN_FEATURES,
+  YEARLY_LABEL,
+  formatUsd,
+  type FeatureGroupId,
+  type Plan,
+} from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 import { Check, Minus, Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
@@ -8,9 +19,8 @@ import { providerPhrase } from "../content/providers";
 import { Reveal } from "./motion";
 import { ButtonLink } from "./ui";
 
-// "The differences" (owner, 2026-10-21): only what changes between plans, in
-// plain words. Availability comes from PLAN_FEATURES so it can't drift.
-const has = (label: string, id: PlanId) => Boolean(PLAN_FEATURES.find((row) => row.label === label)?.plans[id]);
+// "Compare all features" (owner, 2026-12-27): prices and limits first, then
+// every feature row from PLAN_FEATURES so availability can't drift.
 
 type Cell = ReactNode;
 interface Row {
@@ -21,70 +31,46 @@ interface Row {
 
 const yes = (on: boolean) => (on ? "yes" : "no");
 
+// Short examples under the goal rows.
+const HINTS: Record<string, string> = {
+  "Automatic bonuses when goals are hit": goalExamples.awardRule,
+  "Higher commission when goals are hit": goalExamples.boost,
+};
+
+const num = (text: string) => <span className="v2-num">{text}</span>;
+
 const GROUPS: { title: string; rows: Row[] }[] = [
   {
-    title: "Limits",
+    title: "Price and limits",
     rows: [
-      { label: "Sales a month", cell: (p) => <span className="v2-num">Up to {p.salesLimitLabel}</span> },
-      { label: "Team members included", cell: (p) => <span className="v2-num">{p.includedMembers}</span> },
+      { label: "Price, monthly", cell: (p) => num(formatUsd(p.priceUsd)) },
+      { label: `Price, yearly (${YEARLY_LABEL})`, cell: (p) => num(formatUsd(p.yearlyPriceUsd)) },
+      { label: "Sales a month", cell: (p) => num(p.salesLimitLabel) },
+      { label: "Team members included", cell: (p) => num(p.includedMembers === null ? "Unlimited" : String(p.includedMembers)) },
       {
         label: "Each extra member",
-        cell: () => (
-          <span className="v2-num">
-            {formatUsd(EXTRA_MEMBER_USD)}/mo or {formatUsd(EXTRA_MEMBER_YEARLY_USD)}/yr
-          </span>
-        ),
-      },
-    ],
-  },
-  {
-    title: "Motivation tools",
-    rows: [
-      { label: "Automatic bonuses when a rep hits a goal", hint: goalExamples.awardRule, cell: (p) => yes(has("Award rules (automatic bonuses)", p.id)) },
-      { label: "Higher commission when a rep hits a goal", hint: goalExamples.boost, cell: (p) => yes(has("Commission boosts", p.id)) },
-      { label: "Goal tracker reps can see", hint: "Progress toward those goals", cell: (p) => yes(has("Goal tracker for reps", p.id)) },
-    ],
-  },
-  {
-    title: "Your brand",
-    rows: [
-      {
-        label: "Your logo and colours in the dashboard",
-        hint: "For everyone in your workspace",
-        cell: (p) => yes(has("Your logo and colours in the dashboard", p.id)),
-      },
-    ],
-  },
-  {
-    title: "Support",
-    rows: [
-      { label: "Private Slack channel with our team", cell: (p) => yes(has("Private Slack channel with our team", p.id)) },
-      { label: "One-time personal setup call", cell: (p) => yes(has("Personal setup call (one-time)", p.id)) },
-      {
-        label: "Support response time",
         cell: (p) =>
-          has("Priority support", p.id) ? (
-            <span className="font-medium text-[rgb(var(--v2-deep))]">Priority · {p.supportReplies.toLowerCase()}</span>
+          p.includedMembers === null ? (
+            <span className="font-medium text-[rgb(var(--v2-deep))]">Free</span>
           ) : (
-            p.supportReplies
+            num(`${formatUsd(EXTRA_MEMBER_USD)}/mo or ${formatUsd(EXTRA_MEMBER_YEARLY_USD)}/yr`)
           ),
       },
-    ],
-  },
-  {
-    title: "At your sales limit",
-    rows: [
       {
-        label: "When you hit the monthly sales limit",
+        label: "Support replies within",
         cell: (p) =>
-          p.id === "scale" ? (
-            <span className="font-medium text-[rgb(var(--v2-deep))]">Never pauses · we talk Enterprise</span>
-          ) : (
-            "New deals pause until you upgrade"
-          ),
+          p.badge ? <span className="font-medium text-[rgb(var(--v2-deep))]">{p.supportReplies}</span> : p.supportReplies,
       },
     ],
   },
+  ...(Object.keys(FEATURE_GROUP_TITLES) as FeatureGroupId[]).map((group) => ({
+    title: FEATURE_GROUP_TITLES[group],
+    rows: PLAN_FEATURES.filter((row) => row.group === group).map((row) => ({
+      label: row.label.replace("Stripe or Whop", providerPhrase()),
+      hint: HINTS[row.label],
+      cell: (p: Plan) => yes(row.plans[p.id]),
+    })),
+  })),
 ];
 
 const Mark = ({ value }: { value: Cell }) => {
@@ -107,7 +93,7 @@ const Mark = ({ value }: { value: Cell }) => {
 
 const featuredCol = "bg-[rgb(0_114_228/0.045)]";
 
-/** Desktop: one table with a highlighted Growth column. */
+/** Desktop: one table with the most popular plan highlighted. */
 const CompareTable = () => (
   <div className="v2-card hidden overflow-hidden md:block">
     <table className="w-full table-fixed text-left">

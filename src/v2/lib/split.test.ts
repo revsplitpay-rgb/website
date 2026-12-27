@@ -50,11 +50,11 @@ describe("split", () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.value.participants.map((p) => [p.commissionCents, p.feeCents, p.netCents])).toEqual([
-      [50_000, 1_450, 48_550],
-      [25_000, 725, 24_275],
+      [50_000, 1_000, 49_000],
+      [25_000, 500, 24_500],
     ]);
     expect(result.value.ownerCents).toBe(425_000);
-    expect(result.value.totalFeeCents).toBe(2_175);
+    expect(result.value.totalFeeCents).toBe(1_500);
   });
 
   it("rounds half-up to the cent and gives the owner the remainder", () => {

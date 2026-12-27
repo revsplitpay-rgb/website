@@ -44,7 +44,7 @@ const SplitBar = ({ parts, total }: { parts: { key: string; cents: number }[]; t
 );
 
 /**
- * The editable example ledger: one sale, each person's share, the 2.9% fee taken
+ * The editable example ledger: one sale, each person's share, the platform fee taken
  * from their payout, and the owner's fee-free share. Pure math lives in lib/split.
  */
 const Ledger = ({ className }: { className?: string }) => {

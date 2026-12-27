@@ -3,7 +3,6 @@
 import { AFFILIATE_COMMISSION_LABEL, AFFILIATE_COOKIE_DAYS, commissionCents } from "@/lib/affiliate";
 import {
   COMMISSION_FEE_LABEL,
-  ENTERPRISE_THRESHOLD_LABEL,
   EXTRA_MEMBER_USD,
   EXTRA_MEMBER_YEARLY_USD,
   HOLD_DAYS,
@@ -11,19 +10,24 @@ import {
   STARTING_PRICE_USD,
   TRIAL_DAYS,
   USAGE_WARNING_PCTS,
-  YEARLY_DISCOUNT_PCT,
+  YEARLY_FREE_MONTHS,
+  YEARLY_LABEL,
   formatUsd,
   formatUsdCents,
+  plansWith,
 } from "@/lib/pricing";
 import { holdsMoneyAnswer, providerPhrase, providersAnswer, trustProviderLine, whopBalanceLine } from "./providers";
 
 const starting = formatUsd(STARTING_PRICE_USD);
 const seat = formatUsd(EXTRA_MEMBER_USD);
 const seatYearly = formatUsd(EXTRA_MEMBER_YEARLY_USD);
-const counts = PLANS.map((plan) => String(plan.includedMembers));
-const seatCounts = `${counts.slice(0, -1).join(", ")} or ${counts[counts.length - 1]}`;
 const [warnLow, warnHigh] = USAGE_WARNING_PCTS;
 const growth = PLANS.find((plan) => plan.id === "growth") ?? PLANS[0];
+const vip = PLANS.find((plan) => plan.id === "vip") ?? PLANS[PLANS.length - 1];
+const limited = PLANS.filter((plan) => plan.salesLimitUsd !== null).map((plan) => plan.name).join(" and ");
+const callsPlans = plansWith("Calls synced from your CRM (Calendly, iClosed and more)");
+const analyticsPlans = plansWith("Analytics for the team and each rep");
+const goalPlans = plansWith("Automatic bonuses when goals are hit");
 
 export const priceLine = () => `From ${starting} a month · Cancel any time`;
 
@@ -42,11 +46,15 @@ export const trial = {
   footnote: "One free trial per card. Your dashboard shows how many trial days are left at the top of every page.",
 };
 
-// Custom branding on Scale (product_updates.md, section 3).
+// Custom branding on VIP (product_updates.md, section 3).
 export const branding = {
   title: "Your brand, your dashboard.",
-  support: "On Scale, your team works in a dashboard with your logo and your colours, not ours.",
+  support: `On ${vip.name}, your team works in a dashboard with your logo and your colours, not ours.`,
 };
+
+// Line under the plan cards (owner, 2026-12-27).
+export const extraMembersLine = () =>
+  `Extra team members on ${limited} are ${seat} a month each (${seatYearly} a year on yearly). You don't count as a member. ${vip.name} has no limits.`;
 
 // The affiliate program (owner, 2026-11-11). Duration of the recurring commission
 // is "for as long as they stay" until the owner confirms otherwise.
@@ -103,7 +111,7 @@ export const home = {
   productTitle: "Everything between a sale and a paid team.",
   productSupport: "Checkout links, automatic splits, payouts, invoices and rewards in one place.",
   pricingTitle: "Plans that grow with your team.",
-  pricingSupport: `From ${starting} a month, or save ${YEARLY_DISCOUNT_PCT}% yearly. Every plan starts with a ${TRIAL_DAYS}-day free trial.`,
+  pricingSupport: `From ${starting} a month, or yearly with ${YEARLY_LABEL}. Every plan starts with a ${TRIAL_DAYS}-day free trial.`,
   trustTitle: "Your money stays where it should.",
   trustSupport: `Payments run on ${providerPhrase()}. RevSplitPay never stores card details.`,
   faqTitle: "Questions owners ask first.",
@@ -172,20 +180,22 @@ export const trustPoints = [
   { title: "Secure accounts", text: "Sign-in is handled by a dedicated authentication provider, and each role only sees what it should." },
 ];
 
-export type FaqGroup = "payouts" | "billing" | "providers" | "affiliates";
+export type FaqGroup = "payouts" | "billing" | "calls" | "providers" | "affiliates";
 
 export const faqs: { group: FaqGroup; q: string; a: string }[] = [
   { group: "payouts", q: "Do my reps need to do anything to get paid?", a: `They connect their own ${providerPhrase()} payout account once. After that, every commission is paid to them automatically.` },
   { group: "payouts", q: "When do reps get paid?", a: `${HOLD_DAYS} days after the customer's payment clears, to protect against refunds. Early pay can be arranged on request.` },
   { group: "payouts", q: "What happens if a customer refunds?", a: "Refund from RevSplitPay and the commissions are adjusted automatically." },
   { group: "payouts", q: "What if a customer's card fails on an instalment or renewal?", a: "The deal is flagged and the payment is retried automatically. For payment plans, the customer is emailed a link to pay." },
-  { group: "payouts", q: `Who pays the ${COMMISSION_FEE_LABEL} fee?`, a: "It comes out of each team member's commission when it's paid out. Your own share has no RevSplitPay fee." },
+  { group: "payouts", q: `Who pays the ${COMMISSION_FEE_LABEL} fee?`, a: "It comes out of each team member's commission when it's paid out. There's nothing on the share of the sale your business keeps, and no fee on invoices, payment requests or paid awards." },
+  { group: "billing", q: "How does the free trial work?", a: `You get ${TRIAL_DAYS} days free. You add a card to start, but nothing is charged unless you click Start plan. If you don't, the trial simply ends and you're never billed.` },
+  { group: "billing", q: `What does "${YEARLY_LABEL}" mean?`, a: `Yearly billing costs ${12 - YEARLY_FREE_MONTHS} months' price for 12 months. ${vip.name} is ${formatUsd(vip.yearlyPriceUsd)} a year instead of ${formatUsd(vip.priceUsd * 12)}.` },
+  { group: "billing", q: "What happens when I reach my plan's sales limit?", a: `We warn you at ${warnLow}% and ${warnHigh}%. On ${limited}, new deals and checkout links pause at the limit until you upgrade. Your team keeps everything they've earned. ${vip.name} has no limit.` },
+  { group: "billing", q: "Do I count as a team member?", a: "No. The owner never uses a seat." },
+  { group: "billing", q: "What happens if my team grows past my plan?", a: `On ${limited}, each extra member is ${seat} a month (${seatYearly} a year on yearly). ${vip.name} includes unlimited members.` },
+  { group: "billing", q: "Can I change plans?", a: "Yes, any time. Upgrades start right away, and you only pay the difference for the rest of your billing period. Downgrades start at your next renewal." },
   { group: "billing", q: "Can I sell subscriptions and payment plans?", a: "Yes: recurring subscriptions from weekly to annual, equal instalments, and fully custom payment plans with your own amounts and dates." },
-  { group: "billing", q: "Do I pay per team member?", a: `Each plan includes a number of team members (${seatCounts}). Extra members are ${seat} a month each, or ${seatYearly} a year on yearly billing. You never count as one.` },
-  { group: "billing", q: "What happens if we sell more than our plan's limit?", a: `You're warned at ${warnLow}% and ${warnHigh}%. At the limit on Starter or Growth, new deals pause until you upgrade. Nothing already earned or in motion stops. Scale never pauses.` },
-  { group: "billing", q: "Can I change or cancel my plan?", a: "Yes, any time from Billing. Upgrades are instant; downgrades apply at your next bill. Cancelling keeps everything working until the end of the period you paid for." },
-  { group: "billing", q: "Can I pay yearly?", a: `Yes. Paying yearly saves ${YEARLY_DISCOUNT_PCT}% on any plan: Growth is ${formatUsd(growth.yearlyPriceUsd)} a year instead of ${formatUsd(growth.priceUsd * 12)} paid monthly. Your sales limit stays monthly.` },
-  { group: "billing", q: "Is there a free trial?", a: `Yes. Every plan starts with ${TRIAL_DAYS} days free. A card is needed to start, but nothing is charged unless you click Start plan. Start early and you keep your free days.` },
+  { group: "calls", q: "Which booking tools work with Calls?", a: `Calendly, iClosed, Zapier, Make, and any tool that can send a webhook. Calls is on ${callsPlans}.` },
   { group: "providers", q: "Does RevSplitPay hold our money?", a: holdsMoneyAnswer() },
   { group: "providers", q: "Which payment providers do you support?", a: providersAnswer() },
   { group: "affiliates", q: "Who can join the affiliate program?", a: "Anyone. Joining is free, and you get your own referral link to share." },
@@ -223,6 +233,48 @@ export const featureGroups = [
       "Verified customer name, email and payment reference on each sale",
       "Refunds adjust commissions automatically",
       "Failed renewals and instalments are flagged, retried and sent a payment link",
+    ],
+  },
+  {
+    id: "calls",
+    title: "Calls",
+    badge: `${callsPlans} plans`,
+    headline: "Every sales call in one place, synced from your CRM.",
+    summary:
+      "Calls booked in Calendly, iClosed or any booking tool show up in RevSplitPay by themselves. Your closers mark what happened on each one, send a checkout link straight from the call, and you see exactly which calls turn into money.",
+    points: [
+      "Synced from your CRM (Calendly, iClosed and more)",
+      "Upcoming, Past and Needs outcome views",
+      "Filter by closer, setter and outcome",
+      "Full history of every call with each lead",
+      "Move a call to a new time when the lead reschedules",
+      "Create a checkout link from a closed call, credited to its closer",
+      "See when a closed call is still waiting for the customer to pay",
+    ],
+    steps: [
+      { title: "Connect your booking tool once.", text: "Point Calendly, iClosed, Zapier, Make or any tool that can send a webhook at your RevSplitPay link. New bookings, reschedules and cancellations appear on the Calls page automatically." },
+      { title: "Every call lands with the right people.", text: "Each call shows its lead, its closer and its setter, so credit is clear from the start." },
+      { title: "Mark the outcome in two clicks.", text: "After the call, the closer answers one question: did they buy? Sale sends the customer a checkout link straight from the call. If not, mark Follow-up, Lost or Unqualified, or No-show or Cancelled if the call didn't happen. Optionally book the next call right there." },
+      { title: "Nothing slips through.", text: "Calls that ended without an outcome sit in a Needs outcome list until someone updates them." },
+    ],
+  },
+  {
+    id: "analytics",
+    title: "Analytics",
+    badge: `${analyticsPlans} plans`,
+    headline: "See how your team is really selling: calls, deals and cash.",
+    summary:
+      "One page shows your whole team's numbers and every rep's, for any month or date range. See who books, who shows up, who closes and how much cash actually comes in.",
+    points: [
+      "Show-up rate: how many booked calls the lead actually attended",
+      "Close rate: how many of those live calls turned into a sale",
+      "Revenue: what your team closed, projected from closed calls at your average deal value",
+      "Cash collected and Cash collected %: money actually paid, compared with revenue",
+      "Average deal size and average cash collected per call",
+      "Still owed: money customers owe on deals that isn't paid yet",
+      "Outcomes for every call; click any number to open those exact calls",
+      "Whole team, closers and setters, each rep on their own, for any month or a custom date range",
+      "Built from your real calls and payments, nothing to enter by hand",
     ],
   },
   {
@@ -269,9 +321,9 @@ export const featureGroups = [
     summary: "Awards, automatic bonuses and a leaderboard that keep the team motivated.",
     points: [
       "Badge and cash awards; cash awards come with a payment link",
-      "Award rules: automatic bonuses for hitting goals (Growth and Scale)",
-      "Commission boosts for reps who hit a goal (Growth and Scale)",
-      "Goal tracker for reps (Growth and Scale)",
+      `Award rules: automatic bonuses for hitting goals (${goalPlans})`,
+      `Commission boosts for reps who hit a goal (${goalPlans})`,
+      `Goal tracker for reps (${goalPlans})`,
       "Achievements and badges earned automatically",
       "Performance tiers from Bronze to Legendary, and a team leaderboard",
       "Public rep profile with verified results, rank and badges",
@@ -291,7 +343,7 @@ export const featureGroups = [
   {
     id: "branding",
     title: "Custom branding",
-    badge: "Scale",
+    badge: `${vip.name} plan`,
     summary: "Make RevSplitPay look like your own, for everyone in your workspace.",
     points: [
       "Your logo at the top of the sidebar, in place of ours",
@@ -319,6 +371,7 @@ export const featureGroups = [
     points: [
       "Slack: post sales and payment events to your channels",
       "Custom webhooks: send events like deal closed or invoice paid to your tools",
+      `Booking tools: Calendly, iClosed, Zapier, Make or any webhook sends calls to Calls (${callsPlans})`,
       `${providerPhrase()} as your payment provider`,
     ],
   },
@@ -333,16 +386,14 @@ export const featureGroups = [
 export const billingPoints = [
   "The owner never counts as a team member.",
   `Every plan starts with ${TRIAL_DAYS} days free. Nothing is charged unless you click Start plan.`,
-  `Yearly billing saves ${YEARLY_DISCOUNT_PCT}%, and the sales limit stays monthly. Switch to yearly any time (charged now, with credit for the unused month); switching back to monthly happens at the end of the year.`,
-  `An extra team member costs ${seat} a month (${seatYearly} a year on yearly billing), charged when they join. A paid seat stays paid until the next bill, so someone can be replaced at no extra cost.`,
+  `Yearly billing gives you ${YEARLY_LABEL}: 12 months for the price of ${12 - YEARLY_FREE_MONTHS}. The sales limit stays monthly. Switch to yearly any time (charged now, with credit for the unused month); switching back to monthly happens at the end of the year.`,
+  `On ${limited}, an extra team member costs ${seat} a month (${seatYearly} a year on yearly billing), charged when they join. A paid seat stays paid until the next bill, so someone can be replaced at no extra cost. ${vip.name} includes unlimited members.`,
   "Upgrades happen instantly and you pay only the difference for the rest of the month or year. Downgrades take effect at the next bill.",
   "The exact amount is shown before you confirm any change.",
   `Usage warnings arrive at ${warnLow}% and ${warnHigh}% of your plan's monthly sales limit.`,
-  "At the limit on Starter and Growth, new deals and links pause until you upgrade. Your team keeps access to everything they've earned, existing links, subscriptions and instalments keep collecting, and payouts keep going out.",
+  `At the limit on ${limited}, new deals and checkout links pause until you upgrade. ${vip.name} has no sales limit. Your team keeps access to everything they've earned, existing links, subscriptions and instalments keep collecting, and payouts keep going out.`,
   "You are never moved down a plan automatically.",
   "Discount codes can be applied at signup or later from Billing.",
   "Cancel any time: everything works until the end of the period you paid for, with no final bill.",
   "All prices are in USD, billed monthly or yearly in advance.",
 ];
-
-export const enterpriseLine = () => `Selling over ${ENTERPRISE_THRESHOLD_LABEL} a month? We'll agree a price with you.`;

@@ -3,14 +3,14 @@ import { AFFILIATE_COMMISSION_LABEL, AFFILIATE_COOKIE_DAYS } from "@/lib/affilia
 import { APP_URL, CONTACT_EMAIL } from "@/lib/links";
 import {
   COMMISSION_FEE_LABEL,
-  ENTERPRISE_THRESHOLD_LABEL,
   EXTRA_MEMBER_USD,
   EXTRA_MEMBER_YEARLY_USD,
   HOLD_DAYS,
   PLANS,
   PLAN_FEATURES,
   TRIAL_DAYS,
-  YEARLY_DISCOUNT_PCT,
+  YEARLY_FREE_MONTHS,
+  YEARLY_LABEL,
   formatUsd,
 } from "@/lib/pricing";
 import { billingPoints, faqs, featureGroups, home, roles, steps, trial } from "../content/copy";
@@ -24,7 +24,7 @@ import { absoluteUrl } from "./site";
 const pages: { title: string; path: string; note: string }[] = [
   { title: "Home", path: "/", note: "What RevSplitPay does and how money moves" },
   { title: "Pricing", path: "/pricing", note: "Plans, fees, limits and billing rules" },
-  { title: "Features", path: "/features", note: "Every feature, grouped, with the eight team roles" },
+  { title: "Features", path: "/features", note: "Every feature, grouped (including Calls and Analytics), with the eight team roles" },
   { title: "Integrations", path: "/integrations", note: `${providerPhrase()}, Slack and webhooks` },
   { title: "About", path: "/about", note: "Who it is for and company facts" },
   { title: "Contact", path: "/contact", note: "How to reach the team" },
@@ -34,8 +34,14 @@ const pages: { title: string; path: string; note: string }[] = [
 const summary = () =>
   `${home.heroSupport} RevSplitPay is a payment and commission platform for high-ticket sales teams (coaching, consulting, courses, agencies). Payments run on ${providerPhrase()}; RevSplitPay never holds the money.`;
 
-const planLine = (plan: (typeof PLANS)[number]) =>
-  `- **${plan.name}**: ${formatUsd(plan.priceUsd)}/month, or ${formatUsd(plan.yearlyPriceUsd)}/year. Up to ${plan.salesLimitLabel} in sales a month, ${plan.includedMembers} team members included, then ${formatUsd(EXTRA_MEMBER_USD)}/month (${formatUsd(EXTRA_MEMBER_YEARLY_USD)}/year on yearly billing) per extra member. Support replies: ${plan.supportReplies}.${plan.badge ? ` (${plan.badge})` : ""}`;
+const planLine = (plan: (typeof PLANS)[number]) => {
+  const sales = plan.salesLimitUsd === null ? "Unlimited sales" : `Up to ${plan.salesLimitLabel} in sales a month`;
+  const team =
+    plan.includedMembers === null
+      ? "unlimited team members"
+      : `${plan.includedMembers} team members included, then ${formatUsd(EXTRA_MEMBER_USD)}/month (${formatUsd(EXTRA_MEMBER_YEARLY_USD)}/year on yearly billing) per extra member`;
+  return `- **${plan.name}**: ${formatUsd(plan.priceUsd)}/month, or ${formatUsd(plan.yearlyPriceUsd)}/year. ${sales}, ${team}. Support replies within ${plan.supportReplies}.${plan.badge ? ` (${plan.badge})` : ""}`;
+};
 
 export const buildLlmsTxt = () =>
   [
@@ -43,7 +49,7 @@ export const buildLlmsTxt = () =>
     "",
     `> ${summary()}`,
     "",
-    `Plans start at ${formatUsd(PLANS[0].priceUsd)}/month. A ${COMMISSION_FEE_LABEL} fee is taken from each team member's commission payout; the owner's own share has no fee. Commissions are paid after a ${HOLD_DAYS}-day safety hold. Every plan starts with a ${TRIAL_DAYS}-day free trial, never charged without the owner clicking Start plan, and paying yearly saves ${YEARLY_DISCOUNT_PCT}%.`,
+    `Plans start at ${formatUsd(PLANS[0].priceUsd)}/month. A ${COMMISSION_FEE_LABEL} fee is taken from each team member's commission payout; the owner's own share has no fee. Commissions are paid after a ${HOLD_DAYS}-day safety hold. Every plan starts with a ${TRIAL_DAYS}-day free trial, never charged without the owner clicking Start plan, and paying yearly gives ${YEARLY_LABEL}.`,
     "",
     "## Pages",
     "",
@@ -71,7 +77,6 @@ export const buildLlmsFullTxt = () =>
     "## Plans and pricing (USD, billed monthly or yearly in advance)",
     "",
     ...PLANS.map(planLine),
-    `- **Enterprise**: for teams selling over ${ENTERPRISE_THRESHOLD_LABEL} a month; pricing agreed directly.`,
     "",
     "### What changes between plans",
     "",
@@ -80,15 +85,15 @@ export const buildLlmsFullTxt = () =>
     "### Fees",
     "",
     `- ${COMMISSION_FEE_LABEL} of each commission paid to a team member, deducted from that member's payout. The owner pays no fee on their own share.`,
-    "- No RevSplitPay fee on invoices from team members or on paid awards.",
-    `- Payment provider processing fees (${providerPhrase()}) are separate.`,
+    "- No RevSplitPay fee on invoices, payment requests or paid awards.",
+    `- Card processing fees from ${providerPhrase()} apply as usual; the business can choose to add them to the customer's price on a checkout link.`,
     "",
     "### Free trial and yearly billing",
     "",
     `- ${trial.title} ${trial.promise}`,
     ...trial.points.map((point) => `- ${point.title}: ${point.text}`),
     `- ${trial.footnote}`,
-    `- Paying yearly saves ${YEARLY_DISCOUNT_PCT}% compared with twelve monthly payments. The sales limit stays monthly.`,
+    `- Paying yearly gives ${YEARLY_LABEL}: 12 months for the price of ${12 - YEARLY_FREE_MONTHS}. The sales limit stays monthly.`,
     "",
     "### Billing rules",
     "",
@@ -96,7 +101,15 @@ export const buildLlmsFullTxt = () =>
     "",
     "## Features",
     "",
-    ...featureGroups.flatMap((group) => [`### ${group.title}`, "", group.summary, "", ...group.points.map((point) => `- ${point}`), ""]),
+    ...featureGroups.flatMap((group) => [
+      `### ${group.title}${group.badge ? ` (${group.badge})` : ""}`,
+      "",
+      group.summary,
+      "",
+      ...group.points.map((point) => `- ${point}`),
+      ...("steps" in group && group.steps ? ["", ...group.steps.map((step, index) => `${index + 1}. **${step.title}** ${step.text}`)] : []),
+      "",
+    ]),
     "## Team roles",
     "",
     ...roles.map((item) => `- **${item.role}**: ${item.text}`),
