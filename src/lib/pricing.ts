@@ -67,6 +67,12 @@ export const PLANS: Plan[] = [
   },
 ];
 
+// Order the plans are shown in on cards and the compare table (owner, 2026-12-28):
+// Growth first, VIP highlighted in the middle, Starter last. PLANS stays smallest-first
+// because "Everything in X, plus" and the plan finder rely on that order.
+export const PLAN_DISPLAY_ORDER: PlanId[] = ["growth", "vip", "starter"];
+export const DISPLAY_PLANS: Plan[] = PLAN_DISPLAY_ORDER.map((id) => PLANS.find((plan) => plan.id === id)!);
+
 export const isUnlimited = (value: number | null): value is null => value === null;
 
 export const STARTING_PRICE_USD = PLANS[0].priceUsd;

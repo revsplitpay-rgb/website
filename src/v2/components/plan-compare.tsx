@@ -4,7 +4,7 @@ import {
   EXTRA_MEMBER_USD,
   EXTRA_MEMBER_YEARLY_USD,
   FEATURE_GROUP_TITLES,
-  PLANS,
+  DISPLAY_PLANS,
   PLAN_FEATURES,
   YEARLY_LABEL,
   formatUsd,
@@ -99,7 +99,7 @@ const CompareTable = () => (
     <table className="w-full table-fixed text-left">
       <colgroup>
         <col className="w-[34%]" />
-        {PLANS.map((plan) => (
+        {DISPLAY_PLANS.map((plan) => (
           <col key={plan.id} />
         ))}
       </colgroup>
@@ -108,7 +108,7 @@ const CompareTable = () => (
           <th scope="col" className="p-6 align-bottom">
             <span className="text-sm font-medium uppercase tracking-[0.12em] text-muted-foreground">Compare plans</span>
           </th>
-          {PLANS.map((plan) => {
+          {DISPLAY_PLANS.map((plan) => {
             const featured = Boolean(plan.badge);
             return (
               <th
@@ -144,7 +144,7 @@ const CompareTable = () => (
         <tbody key={group.title}>
           <tr>
             <th
-              colSpan={PLANS.length + 1}
+              colSpan={DISPLAY_PLANS.length + 1}
               scope="colgroup"
               className="border-t border-border bg-[rgb(248_251_255)] px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[rgb(var(--v2-deep))]"
             >
@@ -157,7 +157,7 @@ const CompareTable = () => (
                 <span className="block text-[0.9375rem] font-medium text-foreground">{row.label}</span>
                 {row.hint && <span className="mt-0.5 block font-mono text-xs text-muted-foreground">{row.hint}</span>}
               </th>
-              {PLANS.map((plan) => (
+              {DISPLAY_PLANS.map((plan) => (
                 <td key={plan.id} className={cn("px-5 py-4 text-center align-middle", plan.badge && featuredCol)}>
                   <Mark value={row.cell(plan)} />
                 </td>
@@ -173,7 +173,7 @@ const CompareTable = () => (
 /** Phone: one card per plan with the same rows. */
 const CompareCards = () => (
   <div className="space-y-4 md:hidden">
-    {PLANS.map((plan) => {
+    {DISPLAY_PLANS.map((plan) => {
       const featured = Boolean(plan.badge);
       return (
         <div key={plan.id} className={cn("v2-card overflow-hidden", featured && "ring-2 ring-primary")}>

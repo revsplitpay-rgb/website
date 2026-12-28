@@ -7,6 +7,7 @@ import {
   EXTRA_MEMBER_USD,
   EXTRA_MEMBER_YEARLY_USD,
   HOLD_DAYS,
+  DISPLAY_PLANS,
   PLANS,
   PLAN_FEATURES,
   TRIAL_DAYS,
@@ -52,6 +53,10 @@ describe("pricing matches product.md", () => {
     expect(plansWith("Calls synced from your CRM (Calendly, iClosed and more)")).toBe("Growth and VIP");
     expect(plansWith("Analytics for the team and each rep")).toBe("Growth and VIP");
     expect(PLAN_FEATURES.find((row) => row.label === "Your logo and colours in the dashboard")?.plans).toEqual({ starter: false, growth: false, vip: true });
+  });
+
+  it("shows Growth, VIP, Starter, with VIP in the middle", () => {
+    expect(DISPLAY_PLANS.map((p) => p.id)).toEqual(["growth", "vip", "starter"]);
   });
 
   it("marks only VIP as most popular", () => {
